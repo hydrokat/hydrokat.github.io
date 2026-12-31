@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAPPY NEW YEAR 2027</title>
+  <style>
+    :root, [data-theme="neon"] {
+      --bg: #070812;
+      --panel: #0d1022;
+      --border: #00f5d4;
+      --accent: #ff2a85;
+      --gold: #ffd166;
+      --text: #e6f1ff;
+      --muted: #7f8db5;
+      --btn-bg: #151a36;
+      --btn-hover: #222a54;
+      --glow: 0 0 10px rgba(0, 245, 212, 0.35);
+    }
+    [data-theme="green"] {
+      --bg: #030b04;
+      --panel: #071409;
+      --border: #33ff66;
+      --accent: #99ff33;
+      --gold: #ccff66;
+      --text: #d8ffdf;
+      --muted: #4b8f59;
+      --btn-bg: #0c2110;
+      --btn-hover: #15381c;
+      --glow: 0 0 10px rgba(51, 255, 102, 0.35);
+    }
+    [data-theme="amber"] {
+      --bg: #0d0802;
+      --panel: #170f04;
+      --border: #ffb000;
+      --accent: #ff6a00;
+      --gold: #ffe066;
+      --text: #ffebc2;
+      --muted: #9c7435;
+      --btn-bg: #261907;
+      --btn-hover: #3d280b;
+      --glow: 0 0 10px rgba(255, 176, 0, 0.35);
+    }
+    [data-theme="ice"] {
+      --bg: #040b14;
+      --panel: #091526;
+      --border: #5ce1e6;
+      --accent: #80bfff;
+      --gold: #ffffff;
+      --text: #e8f7ff;
+      --muted: #6c8ea8;
+      --btn-bg: #10233d;
+      --btn-hover: #1a3860;
+      --glow: 0 0 10px rgba(92, 225, 230, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Courier New", Consolas, "Lucida Console", monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    /* Non-blocking CRT scanlines */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      pointer-events: none !important;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.24) 3px,
+        rgba(0, 0, 0, 0.24) 4px
+      );
+      opacity: 0.72;
+      transition: opacity 0.2s;
+    }
+    body.no-crt .crt-overlay { opacity: 0; }
+
+    /* CRT Power-On Degauss Wobble & Phosphor Bloom */
+    @keyframes crt-power-wobble {
+      0% {
+        transform: scale(1.015, 0.985) skewX(0.6deg);
+        filter: brightness(1.65) contrast(1.25) drop-shadow(0 0 8px var(--border));
+      }
+      35% {
+        transform: scale(0.994, 1.008) skewX(-0.4deg);
+        filter: brightness(1.3) contrast(1.12) drop-shadow(0 0 5px var(--accent));
+      }
+      70% {
+        transform: scale(1.003, 0.998) skewX(0.15deg);
+        filter: brightness(1.1) contrast(1.04);
+      }
+      100% {
+        transform: scale(1, 1) skewX(0deg);
+        filter: brightness(1) contrast(1);
+      }
+    }
+    .crt-wobble-active {
+      animation: crt-power-wobble 0.55s ease-out;
+    }
+
+    /* Screen Shake for Firework Detonation */
+    @keyframes screen-shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 4px); }
+      40% { transform: translate(5px, -4px); }
+      60% { transform: translate(-3px, -3px); }
+      80% { transform: translate(3px, 3px); }
+    }
+    .shake-active {
+      animation: screen-shake 0.32s ease-out;
+    }
+
+    /* CRT Pixel-by-Pixel Reveal Canvas (ALWAYS non-blocking) */
+    #crt-reveal-canvas {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 90;
+      pointer-events: none !important;
+    }
+
+    /* Intro Firework Overlay (starts hidden & non-blocking) */
+    #intro-overlay {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: transparent;
+      user-select: none;
+    }
+    #intro-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #intro-skip-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 110;
+      background: #0d1022;
+      color: #ffd166;
+      border: 2px solid #ffd166;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.4);
+    }
+    #intro-hint {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 110;
+      background: rgba(7, 8, 18, 0.88);
+      color: #00f5d4;
+      border: 1px dashed #00f5d4;
+      padding: 6px 12px;
+      font-size: 12px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Audio Unlock Hint Pill */
+    #audio-unlock-pill {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 10px;
+      padding: 6px 14px;
+      max-width: fit-content;
+      background: rgba(255, 209, 102, 0.12);
+      border: 2px dashed var(--gold);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      animation: blink-soft 1.4s infinite;
+    }
+    #audio-unlock-pill.hidden { display: none; }
+    @keyframes blink-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    /* Main TUI Wrapper */
+    #app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tui-box {
+      background: var(--panel);
+      border: 3px double var(--border);
+      box-shadow: var(--glow);
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .tui-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 2px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      font-weight: bold;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+    .tui-title { color: var(--border); }
+    .tui-body { padding: 12px; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    button.tui-btn {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 34px;
+      transition: transform 0.06s, background 0.12s;
+      touch-action: manipulation;
+    }
+    button.tui-btn:hover { background: var(--btn-hover); }
+    button.tui-btn:active { transform: translateY(1px); }
+    button.tui-btn.active {
+      background: var(--border);
+      color: var(--bg);
+    }
+    button.tui-btn.accent {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button.tui-btn.accent.active,
+    button.tui-btn.accent:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+    button.tui-btn.gold {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    button.tui-btn.gold:hover {
+      background: var(--gold);
+      color: #000;
+    }
+    #audio-meter {
+      display: inline-block;
+      min-width: 44px;
+      text-align: center;
+      color: var(--gold);
+      font-weight: bold;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 16px 12px;
+    }
+    .hero-svg {
+      display: block;
+      margin: 0 auto 10px;
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      shape-rendering: crispEdges;
+    }
+    .hero-sub {
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(64px, 120px));
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .cd-cell {
+      border: 2px solid var(--border);
+      padding: 8px 6px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .cd-val {
+      font-size: 26px;
+      font-weight: bold;
+      color: var(--accent);
+      display: block;
+    }
+    .cd-lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .progress-wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      font-size: 12px;
+      color: var(--border);
+      word-break: break-all;
+    }
+    #status-banner {
+      margin-top: 8px;
+      color: var(--gold);
+      font-weight: bold;
+      font-size: 13px;
+      min-height: 18px;
+    }
+
+    /* Main 2-column grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .countdown-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* Fireworks Panel */
+    #fw-canvas {
+      width: 100%;
+      height: 300px;
+      display: block;
+      background: #03040a;
+      border: 2px solid var(--muted);
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+    .panel-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .hint-line {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* SMS Panel */
+    .sms-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 6px 8px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--muted);
+      margin-bottom: 8px;
+      color: var(--gold);
+    }
+    .sms-status {
+      font-size: 11px;
+      color: var(--border);
+      animation: blink-soft 1.1s infinite;
+    }
+    .sms-feed {
+      height: 230px;
+      overflow-y: auto;
+      border: 2px solid var(--muted);
+      background: rgba(0, 0, 0, 0.4);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sms-msg {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+    }
+    .sms-msg.self {
+      border-color: var(--gold);
+      background: rgba(255, 209, 102, 0.08);
+    }
+    .sms-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      margin-bottom: 3px;
+      color: var(--muted);
+    }
+    .sms-sender { color: var(--accent); font-weight: bold; }
+    .sms-msg.self .sms-sender { color: var(--gold); }
+    .lang-badge {
+      display: inline-block;
+      padding: 0 4px;
+      border: 1px solid var(--border);
+      color: var(--border);
+      font-size: 10px;
+      margin-left: 4px;
+    }
+    .sms-compose {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    input.tui-input {
+      flex: 1;
+      min-width: 140px;
+      background: #05070f;
+      color: var(--text);
+      border: 2px solid var(--border);
+      padding: 7px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    input.tui-input:focus { border-color: var(--gold); }
+
+    /* Terminal Panel */
+    .term-log {
+      height: 170px;
+      overflow-y: auto;
+      background: #04060c;
+      border: 2px solid var(--muted);
+      padding: 8px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .term-line { margin-bottom: 4px; word-break: break-word; }
+    .term-line.sys { color: var(--border); }
+    .term-line.ok { color: var(--gold); }
+    .term-line.err { color: var(--accent); }
+    .term-prompt {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .prompt-sym { color: var(--gold); font-weight: bold; }
+  </style>
+</head>
+<body>
+  <!-- Permanent Non-Blocking CRT Scanlines -->
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- CRT Power-On + Pixel-by-Pixel UI Construction Canvas (ALWAYS pointer-events: none) -->
+  <canvas id="crt-reveal-canvas" aria-hidden="true"></canvas>
+
+  <!-- Big Firework Launch & Detonation Intro Overlay -->
+  <div id="intro-overlay" role="dialog" aria-label="New Year 2027 Firework Intro">
+    <canvas id="intro-canvas"></canvas>
+    <button id="intro-skip-btn" type="button">[SKIP &gt;&gt;]</button>
+    <div id="intro-hint">CLICK / TAP / SPACE FOR 8-BIT SOUND &amp; SKIP</div>
+  </div>
+
+  <!-- Main TUI Application -->
+  <div id="app">
+    <div id="audio-unlock-pill" role="button" tabindex="0">[ 🔊 CLICK ANYWHERE FOR 8-BIT AUDIO ]</div>
+
+    <!-- Top TUI Toolbar -->
+    <div class="tui-box">
+      <div class="toolbar">
+        <div class="btn-group" aria-label="Theme Switcher">
+          <button class="tui-btn active" id="theme-neon" type="button">[NEON]</button>
+          <button class="tui-btn" id="theme-green" type="button">[GREEN]</button>
+          <button class="tui-btn" id="theme-amber" type="button">[AMBER]</button>
+          <button class="tui-btn" id="theme-ice" type="button">[ICE]</button>
+        </div>
+        <div class="btn-group" aria-label="Audio and Display Controls">
+          <button class="tui-btn active" id="btn-crt" type="button">[CRT:ON]</button>
+          <button class="tui-btn active" id="btn-sfx" type="button">[SFX:ON]</button>
+          <span id="audio-meter" aria-hidden="true">▁▁▁▁</span>
+          <button class="tui-btn" id="btn-vol" type="button">[VOL:MED]</button>
+          <button class="tui-btn gold" id="btn-replay" type="button">[REPLAY INTRO]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero & Live Countdown -->
+    <div class="tui-box">
+      <div class="tui-header">
+        <span class="tui-title">╔═ SYSTEM_CLOCK // NEW_YEAR_2027.SYS ═╗</span>
+        <span id="live-clock">--:--:--</span>
+      </div>
+      <div class="hero">
+        <!-- Crisp Scalable Pixel-Grid SVG for 2027 -->
+        <svg class="hero-svg" viewBox="0 0 23 5" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2027 Pixel Art">
+          <!-- Digit 2 (x: 0..4) -->
+          <rect x="0" y="0" width="5" height="1" fill="var(--gold)" />
+          <rect x="4" y="1" width="1" height="1" fill="var(--border)" />
+          <rect x="0" y="2" width="5" height="1" fill="var(--border)" />
+          <rect x="0" y="3" width="1" height="1" fill="var(--accent)" />
+          <rect x="0" y="4" width="5" height="1" fill="var(--accent)" />
+          <!-- Digit 0 (x: 6..10) -->
+          <rect x="6" y="0" width="5" height="1" fill="var(--gold)" />
+          <rect x="6" y="1" width="1" height="1" fill="var(--border)" />
+          <rect x="10" y="1" width="1" height="1" fill="var(--border)" />
+          <rect x="6" y="2" width="1" height="1" fill="var(--border)" />
+          <rect x="10" y="2" width="1" height="1" fill="var(--border)" />
+          <rect x="6" y="3" width="1" height="1" fill="var(--accent)" />
+          <rect x="10" y="3" width="1" height="1" fill="var(--accent)" />
+          <rect x="6" y="4" width="5" height="1" fill="var(--accent)" />
+          <!-- Digit 2 (x: 12..16) -->
+          <rect x="12" y="0" width="5" height="1" fill="var(--gold)" />
+          <rect x="16" y="1" width="1" height="1" fill="var(--border)" />
+          <rect x="12" y="2" width="5" height="1" fill="var(--border)" />
+          <rect x="12" y="3" width="1" height="1" fill="var(--accent)" />
+          <rect x="12" y="4" width="5" height="1" fill="var(--accent)" />
+          <!-- Digit 7 (x: 18..22) -->
+          <rect x="18" y="0" width="5" height="1" fill="var(--gold)" />
+          <rect x="22" y="1" width="1" height="1" fill="var(--border)" />
+          <rect x="21" y="2" width="1" height="1" fill="var(--border)" />
+          <rect x="20" y="3" width="1" height="1" fill="var(--accent)" />
+          <rect x="19" y="4" width="1" height="1" fill="var(--accent)" />
+        </svg>
+        <div class="hero-sub">HAPPY NEW YEAR 2027</div>
+        <div class="countdown-grid">
+          <div class="cd-cell"><span class="cd-val" id="cd-days">00</span><span class="cd-lbl">DAYS</span></div>
+          <div class="cd-cell"><span class="cd-val" id="cd-hrs">00</span><span class="cd-lbl">HRS</span></div>
+          <div class="cd-cell"><span class="cd-val" id="cd-min">00</span><span class="cd-lbl">MIN</span></div>
+          <div class="cd-cell"><span class="cd-val" id="cd-sec">00</span><span class="cd-lbl">SEC</span></div>
+        </div>
+        <div class="progress-wrap" id="year-progress">2026 PROGRESS: [░░░░░░░░░░░░░░░░░░░░] 0.00%</div>
+        <div id="status-banner"></div>
+      </div>
+    </div>
+
+    <!-- 2-Column Interactive Grid -->
+    <div class="main-grid">
+      <!-- Left Panel: Fireworks -->
+      <div class="tui-box">
+        <div class="tui-header">
+          <span class="tui-title">╔═ FIREWORKS_DISPLAY.EXE ═╗</span>
+          <span id="fw-count">LAUNCHED: 0</span>
+        </div>
+        <div class="tui-body">
+          <canvas id="fw-canvas"></canvas>
+          <div class="panel-controls">
+            <button class="tui-btn accent" id="btn-fw-launch" type="button">[ ★ LAUNCH FIREWORK ]</button>
+            <button class="tui-btn gold" id="btn-fw-salvo" type="button">[ ✦ SALVO x5 ]</button>
+            <button class="tui-btn active" id="btn-fw-auto" type="button">[AUTO:ON]</button>
+            <button class="tui-btn" id="btn-fw-style" type="button">[STYLE: RANDOM]</button>
+          </div>
+          <div class="hint-line">TIP: Click or tap anywhere in the sky to launch a pixel firework to that exact spot.</div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Jejespeak Group SMS -->
+      <div class="tui-box">
+        <div class="tui-header">
+          <span class="tui-title">╔═ GM_2027.SMS ═╗</span>
+          <span id="sms-counter">SHOWN: 0/104</span>
+        </div>
+        <div class="tui-body">
+          <div class="sms-bar">
+            <span>▂▄▆█ J3J3-TEL 2G | GM: BARKADA_2027</span>
+            <span class="sms-status" id="sms-status">[RECEIVING GM...]</span>
+            <span>[███▌]</span>
+          </div>
+          <div class="panel-controls" style="margin-top:0; margin-bottom:8px;">
+            <button class="tui-btn active" id="sms-lang-all" type="button">[ALL]</button>
+            <button class="tui-btn" id="sms-lang-en" type="button">[EN]</button>
+            <button class="tui-btn" id="sms-lang-ph" type="button">[PH]</button>
+            <button class="tui-btn active" id="sms-live-btn" type="button">[LIVE SIM:ON]</button>
+            <button class="tui-btn" id="sms-next-btn" type="button">[+ NEXT GM]</button>
+            <button class="tui-btn gold" id="sms-burst-btn" type="button">[BURST x3]</button>
+          </div>
+          <div class="sms-feed" id="sms-feed" aria-live="polite"></div>
+          <div class="sms-compose">
+            <input class="tui-input" id="sms-input" type="text" maxlength="120" placeholder="Type New Year GM wish..." />
+            <button class="tui-btn active" id="sms-jejefy-btn" type="button">[JEJE-FY:ON]</button>
+            <button class="tui-btn accent" id="sms-send-btn" type="button">[SEND]</button>
+          </div>
+          <div class="panel-controls">
+            <button class="tui-btn" id="sms-pre-en" type="button">[SEND EN FORTUNE]</button>
+            <button class="tui-btn" id="sms-pre-ph" type="button">[SEND PH SWERTE]</button>
+            <button class="tui-btn" id="sms-pre-unli" type="button">[UNLI BLESSINGZ]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Panel: Terminal -->
+    <div class="tui-box">
+      <div class="tui-header">
+        <span class="tui-title">╔═ RESOLUTIONS.LOG // RETRO TERMINAL ═╗</span>
+        <span>TYPE "help" FOR COMMANDS</span>
+      </div>
+      <div class="tui-body">
+        <div class="term-log" id="term-log"></div>
+        <div class="term-prompt">
+          <span class="prompt-sym">&gt;</span>
+          <input class="tui-input" id="term-input" type="text" maxlength="160" placeholder="Enter command (help, fireworks, fortune, gm, replay, test-sfx) or type a 2027 wish..." />
+          <button class="tui-btn gold" id="term-run-btn" type="button">[RUN]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================
+         1. GLOBAL STATE & PIXEL SOUND ENGINE
+         ========================================= */
+      const state = {
+        sfx: true,
+        volIdx: 1,
+        vols: [0.22, 0.5, 0.85],
+        volLabels: ["LOW", "MED", "MAX"],
+        crt: true,
+        fwAuto: true,
+        fwStyleIdx: 0,
+        fwStyles: ["RANDOM", "RING", "WILLOW", "CRACKLE", "STAR"],
+        fwLaunched: 0,
+        smsLang: "ALL",
+        smsLive: true,
+        jejefy: true,
+        midnightCelebrated: false,
+        audioEnergy: 0,
+        audioUnlocked: false
+      };
+
+      const PixelSoundEngine = (() => {
+        let ctx = null;
+        let master = null;
+        let comp = null;
+        let noiseBuf = null;
+
+        function ensure() {
+          try {
+            if (!ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              ctx = new AC();
+              comp = ctx.createDynamicsCompressor();
+              comp.threshold.setValueAtTime(-16, ctx.currentTime);
+              comp.ratio.setValueAtTime(6, ctx.currentTime);
+              master = ctx.createGain();
+              master.gain.setValueAtTime(Math.max(0.0001, state.vols[state.volIdx]), ctx.currentTime);
+              comp.connect(master);
+              master.connect(ctx.destination);
+
+              // Stepped LFSR-style 8-bit noise buffer
+              const len = Math.floor(ctx.sampleRate * 0.5);
+              noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+              const data = noiseBuf.getChannelData(0);
+              let hold = 0;
+              for (let i = 0; i < len; i++) {
+                if (i % 6 === 0) hold = Math.random() * 2 - 1;
+                data[i] = hold;
+              }
+            }
+            if (ctx.state === "suspended") ctx.resume();
+            return ctx;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function setVol() {
+          try {
+            if (ctx && master) {
+              master.gain.setValueAtTime(Math.max(0.0001, state.vols[state.volIdx]), ctx.currentTime);
+            }
+          } catch (e) {}
+        }
+
+        function bump(val) {
+          state.audioEnergy = Math.min(1, state.audioEnergy + val);
+        }
+
+        function tone(type, f1, f2, dur, vol, delay) {
+          if (!state.sfx) return;
+          const c = ensure();
+          if (!c) return;
+          try {
+            const t = c.currentTime + (delay || 0);
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(Math.max(20, f1), t);
+            if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+            g.gain.setValueAtTime(Math.max(0.0001, vol), t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(g);
+            g.connect(comp);
+            osc.start(t);
+            osc.stop(t + dur + 0.02);
+            bump(vol);
+          } catch (e) {}
+        }
+
+        function noise(dur, vol, freq, delay) {
+          if (!state.sfx) return;
+          const c = ensure();
+          if (!c || !noiseBuf) return;
+          try {
+            const t = c.currentTime + (delay || 0);
+            const src = c.createBufferSource();
+            src.buffer = noiseBuf;
+            const filt = c.createBiquadFilter();
+            filt.type = "bandpass";
+            filt.frequency.setValueAtTime(Math.max(80, freq || 900), t);
+            const g = c.createGain();
+            g.gain.setValueAtTime(Math.max(0.0001, vol), t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            src.connect(filt);
+            filt.connect(g);
+            g.connect(comp);
+            src.start(t);
+            src.stop(t + dur + 0.02);
+            bump(vol * 1.1);
+          } catch (e) {}
+        }
+
+        return {
+          unlock: ensure,
+          setVol,
+          playUiBlip() {
+            tone("square", 660, 880, 0.05, 0.12, 0);
+          },
+          playIgnition() {
+            noise(0.14, 0.18, 2600, 0);
+            tone("square", 140, 280, 0.12, 0.14, 0.03);
+          },
+          playBigLaunch() {
+            tone("square", 180, 1180, 1.1, 0.22, 0);
+            noise(1.05, 0.18, 1250, 0);
+          },
+          playBigExplosion() {
+            tone("triangle", 145, 32, 0.55, 0.55, 0);
+            noise(0.45, 0.48, 520, 0);
+            noise(0.35, 0.3, 1600, 0.12);
+            tone("square", 523, 1046, 0.12, 0.16, 0.14);
+            tone("square", 659, 1318, 0.14, 0.16, 0.24);
+            tone("square", 784, 1568, 0.18, 0.18, 0.34);
+          },
+          playCrtPowerOn() {
+            // Brief low degauss thump + static snap
+            tone("triangle", 115, 38, 0.16, 0.42, 0);
+            noise(0.06, 0.24, 3200, 0);
+            // Subtle retro CRT warm-up sweep hum
+            tone("sine", 240, 1850, 0.42, 0.09, 0.06);
+            tone("triangle", 120, 480, 0.38, 0.06, 0.08);
+          },
+          playSmallLaunch() {
+            tone("square", 260, 920, 0.24, 0.14, 0);
+            noise(0.16, 0.1, 1800, 0);
+          },
+          playBurst() {
+            tone("triangle", 160, 42, 0.22, 0.35, 0);
+            noise(0.28, 0.32, 750, 0);
+            tone("square", 880, 440, 0.08, 0.1, 0.05);
+          },
+          playCrackle() {
+            for (let i = 0; i < 4; i++) {
+              noise(0.05, 0.18, 2200 + i * 300, i * 0.055);
+            }
+          },
+          playSmsBeep() {
+            tone("square", 1318, 1318, 0.07, 0.15, 0);
+            tone("square", 1318, 1318, 0.07, 0.15, 0.11);
+            tone("square", 1760, 1760, 0.09, 0.15, 0.22);
+          },
+          playMidnightFanfare() {
+            const notes = [523, 659, 784, 1046, 784, 1046];
+            notes.forEach((n, idx) => {
+              tone("square", n, n, 0.15, 0.2, idx * 0.14);
+            });
+          }
+        };
+      })();
+
+      function handleAudioUnlock() {
+        PixelSoundEngine.unlock();
+        if (!state.audioUnlocked) {
+          state.audioUnlocked = true;
+          const pill = document.getElementById("audio-unlock-pill");
+          if (pill) pill.classList.add("hidden");
+          PixelSoundEngine.playUiBlip();
+        }
+      }
+      document.addEventListener("pointerdown", handleAudioUnlock, { passive: true });
+      document.addEventListener("keydown", handleAudioUnlock, { passive: true });
+
+      /* =========================================
+         2. TOOLBAR & THEME CONTROLS
+         ========================================= */
+      function initToolbar() {
+        const themes = ["neon", "green", "amber", "ice"];
+        themes.forEach((t) => {
+          const btn = document.getElementById("theme-" + t);
+          if (!btn) return;
+          btn.addEventListener("click", () => {
+            document.documentElement.setAttribute("data-theme", t);
+            themes.forEach((x) => {
+              const b = document.getElementById("theme-" + x);
+              if (b) b.classList.toggle("active", x === t);
+            });
+            PixelSoundEngine.playUiBlip();
+          });
+        });
+
+        const crtBtn = document.getElementById("btn-crt");
+        if (crtBtn) {
+          crtBtn.addEventListener("click", () => {
+            state.crt = !state.crt;
+            document.body.classList.toggle("no-crt", !state.crt);
+            crtBtn.textContent = state.crt ? "[CRT:ON]" : "[CRT:OFF]";
+            crtBtn.classList.toggle("active", state.crt);
+            PixelSoundEngine.playUiBlip();
+          });
+        }
+
+        const sfxBtn = document.getElementById("btn-sfx");
+        if (sfxBtn) {
+          sfxBtn.addEventListener("click", () => {
+            state.sfx = !state.sfx;
+            sfxBtn.textContent = state.sfx ? "[SFX:ON]" : "[SFX:OFF]";
+            sfxBtn.classList.toggle("active", state.sfx);
+            if (state.sfx) PixelSoundEngine.playUiBlip();
+          });
+        }
+
+        const volBtn = document.getElementById("btn-vol");
+        if (volBtn) {
+          volBtn.addEventListener("click", () => {
+            state.volIdx = (state.volIdx + 1) % state.vols.length;
+            volBtn.textContent = "[VOL:" + state.volLabels[state.volIdx] + "]";
+            PixelSoundEngine.setVol();
+            PixelSoundEngine.playUiBlip();
+          });
+        }
+
+        const replayBtn = document.getElementById("btn-replay");
+        if (replayBtn) {
+          replayBtn.addEventListener("click", () => {
+            handleAudioUnlock();
+            PixelSoundEngine.playUiBlip();
+            runIntro(true);
+          });
+        }
+
+        const meterEl = document.getElementById("audio-meter");
+        const bars = ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"];
+        setInterval(() => {
+          state.audioEnergy = Math.max(0, state.audioEnergy * 0.72 - 0.02);
+          if (!meterEl) return;
+          if (!state.sfx) {
+            meterEl.textContent = "----";
+            return;
+          }
+          let s = "";
+          for (let i = 0; i < 4; i++) {
+            const lvl = Math.min(7, Math.floor((state.audioEnergy + Math.random() * state.audioEnergy * 0.6) * 8));
+            s += bars[Math.max(0, lvl)];
+          }
+          meterEl.textContent = s;
+        }, 90);
+      }
+
+      /* =========================================
+         3. LIVE COUNTDOWN & 2026 PROGRESS BAR
+         ========================================= */
+      function initCountdown() {
+        const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+        const start2026 = new Date(2026, 0, 1, 0, 0, 0).getTime();
+        const elClock = document.getElementById("live-clock");
+        const elD = document.getElementById("cd-days");
+        const elH = document.getElementById("cd-hrs");
+        const elM = document.getElementById("cd-min");
+        const elS = document.getElementById("cd-sec");
+        const elProg = document.getElementById("year-progress");
+        const elBanner = document.getElementById("status-banner");
+
+        function pad(n) { return String(n).padStart(2, "0"); }
+
+        function tick() {
+          const now = Date.now();
+          const d = new Date(now);
+          if (elClock) elClock.textContent = d.toLocaleTimeString();
+
+          const diff = target - now;
+          if (diff <= 0) {
+            if (elD) elD.textContent = "00";
+            if (elH) elH.textContent = "00";
+            if (elM) elM.textContent = "00";
+            if (elS) elS.textContent = "00";
+            if (elProg) elProg.textContent = "2026 PROGRESS: [████████████████████] 100.00%";
+            if (elBanner) elBanner.textContent = "*** WELCOME TO 2027! HAPPY NEW YEAR! ***";
+            if (!state.midnightCelebrated) {
+              state.midnightCelebrated = true;
+              PixelSoundEngine.playMidnightFanfare();
+              launchSalvo(7);
+            }
+            return;
+          }
+
+          const days = Math.floor(diff / 86400000);
+          const hrs = Math.floor((diff % 86400000) / 3600000);
+          const min = Math.floor((diff % 3600000) / 60000);
+          const sec = Math.floor((diff % 60000) / 1000);
+          if (elD) elD.textContent = pad(days);
+          if (elH) elH.textContent = pad(hrs);
+          if (elM) elM.textContent = pad(min);
+          if (elS) elS.textContent = pad(sec);
+
+          const pct = Math.max(0, Math.min(1, (now - start2026) / (target - start2026)));
+          const filled = Math.round(pct * 20);
+          const bar = "█".repeat(filled) + "░".repeat(20 - filled);
+          if (elProg) elProg.textContent = "2026 PROGRESS: [" + bar + "] " + (pct * 100).toFixed(2) + "%";
+        }
+
+        tick();
+        setInterval(tick, 1000);
+      }
+
+      /* =========================================
+         4. INTERACTIVE PIXEL FIREWORKS CANVAS
+         ========================================= */
+      let fwCanvas, fwCtx;
+      const rockets = [];
+      const particles = [];
+      const ripples = [];
+      const palette = ["#00f5d4", "#ff2a85", "#ffd166", "#7bf1a8", "#ff9f1c", "#a0c4ff", "#ffffff"];
+      const asciiChars = ["*", "+", "x", "o", "✦", "★"];
+
+      function resizeFw() {
+        if (!fwCanvas) return;
+        const rect = fwCanvas.getBoundingClientRect();
+        fwCanvas.width = Math.max(260, Math.floor(rect.width));
+        fwCanvas.height = Math.max(240, Math.floor(rect.height));
+      }
+
+      function spawnRocket(tx, ty) {
+        if (!fwCanvas) return;
+        const x = tx != null ? tx : 40 + Math.random() * (fwCanvas.width - 80);
+        const y = ty != null ? ty : 45 + Math.random() * (fwCanvas.height * 0.45);
+        const startX = x + (Math.random() - 0.5) * 30;
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        rockets.push({
+          x: startX,
+          y: fwCanvas.height - 26,
+          tx: x,
+          ty: y,
+          vx: (x - startX) / 24,
+          vy: (y - (fwCanvas.height - 26)) / 24,
+          ticks: 0,
+          maxTicks: 24,
+          color
+        });
+        state.fwLaunched++;
+        const cnt = document.getElementById("fw-count");
+        if (cnt) cnt.textContent = "LAUNCHED: " + state.fwLaunched;
+        PixelSoundEngine.playSmallLaunch();
+      }
+
+      function explodeRocket(x, y, baseColor) {
+        const styleName = state.fwStyles[state.fwStyleIdx];
+        const actual = styleName === "RANDOM"
+          ? ["RING", "WILLOW", "STAR", "CRACKLE"][Math.floor(Math.random() * 4)]
+          : styleName;
+        const count = actual === "WILLOW" ? 42 : 32;
+
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+          let speed = 1.6 + Math.random() * 2.6;
+          if (actual === "RING") speed = 2.7;
+          if (actual === "STAR") speed = i % 2 === 0 ? 3.5 : 1.5;
+          if (actual === "WILLOW") speed = 1.2 + Math.random() * 1.9;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: actual === "WILLOW" ? 0.014 : 0.022,
+            gravity: actual === "WILLOW" ? 0.06 : 0.035,
+            color: Math.random() < 0.25 ? "#ffffff" : baseColor,
+            ch: Math.random() < 0.45 ? asciiChars[Math.floor(Math.random() * asciiChars.length)] : null,
+            size: 4
+          });
+        }
+        PixelSoundEngine.playBurst();
+        if (actual === "CRACKLE") PixelSoundEngine.playCrackle();
+      }
+
+      function launchSalvo(n) {
+        const count = n || 5;
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => spawnRocket(), i * 160);
+        }
+      }
+
+      function drawSkyline(ctx, w, h) {
+        const bWidths = [28, 22, 36, 18, 30, 26, 40, 20, 32, 24, 34, 22];
+        const bHeights = [34, 52, 28, 62, 42, 30, 56, 38, 48, 26, 58, 36];
+        let x = 0;
+        let idx = 0;
+        while (x < w) {
+          const bw = bWidths[idx % bWidths.length];
+          const bh = bHeights[idx % bHeights.length];
+          ctx.fillStyle = "#0e1326";
+          ctx.fillRect(x, h - bh, bw - 2, bh);
+          ctx.fillStyle = "#ffd166";
+          for (let wy = h - bh + 6; wy < h - 8; wy += 10) {
+            for (let wx = x + 4; wx < x + bw - 8; wx += 8) {
+              if ((wx + wy + idx) % 3 === 0) ctx.fillRect(wx, wy, 3, 4);
+            }
+          }
+          x += bw;
+          idx++;
+        }
+      }
+
+      function initFireworks() {
+        fwCanvas = document.getElementById("fw-canvas");
+        if (!fwCanvas) return;
+        fwCtx = fwCanvas.getContext("2d");
+        resizeFw();
+
+        if (typeof ResizeObserver !== "undefined") {
+          const ro = new ResizeObserver(() => resizeFw());
+          ro.observe(fwCanvas);
+        }
+        window.addEventListener("resize", resizeFw);
+
+        fwCanvas.addEventListener("pointerdown", (e) => {
+          handleAudioUnlock();
+          const rect = fwCanvas.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * fwCanvas.width;
+          const y = ((e.clientY - rect.top) / rect.height) * fwCanvas.height;
+          ripples.push({ x, y, life: 1 });
+          spawnRocket(x, Math.min(y, fwCanvas.height - 55));
+        });
+
+        const btnLaunch = document.getElementById("btn-fw-launch");
+        if (btnLaunch) btnLaunch.addEventListener("click", () => { PixelSoundEngine.playUiBlip(); spawnRocket(); });
+
+        const btnSalvo = document.getElementById("btn-fw-salvo");
+        if (btnSalvo) btnSalvo.addEventListener("click", () => { PixelSoundEngine.playUiBlip(); launchSalvo(5); });
+
+        const btnAuto = document.getElementById("btn-fw-auto");
+        if (btnAuto) {
+          btnAuto.addEventListener("click", () => {
+            state.fwAuto = !state.fwAuto;
+            btnAuto.textContent = state.fwAuto ? "[AUTO:ON]" : "[AUTO:OFF]";
+            btnAuto.classList.toggle("active", state.fwAuto);
+            PixelSoundEngine.playUiBlip();
+          });
+        }
+
+        const btnStyle = document.getElementById("btn-fw-style");
+        if (btnStyle) {
+          btnStyle.addEventListener("click", () => {
+            state.fwStyleIdx = (state.fwStyleIdx + 1) % state.fwStyles.length;
+            btnStyle.textContent = "[STYLE: " + state.fwStyles[state.fwStyleIdx] + "]";
+            PixelSoundEngine.playUiBlip();
+          });
+        }
+
+        setInterval(() => {
+          if (state.fwAuto && rockets.length < 2 && particles.length < 40) spawnRocket();
+        }, 3600);
+
+        function loop() {
+          fwCtx.fillStyle = "rgba(3, 4, 10, 0.28)";
+          fwCtx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+          drawSkyline(fwCtx, fwCanvas.width, fwCanvas.height);
+
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            rp.life -= 0.06;
+            if (rp.life <= 0) { ripples.splice(i, 1); continue; }
+            fwCtx.strokeStyle = "rgba(255, 209, 102, " + rp.life + ")";
+            fwCtx.lineWidth = 2;
+            const s = (1 - rp.life) * 14 + 4;
+            fwCtx.strokeRect(rp.x - s, rp.y - s, s * 2, s * 2);
+          }
+
+          for (let i = rockets.length - 1; i >= 0; i--) {
+            const r = rockets[i];
+            r.x += r.vx;
+            r.y += r.vy;
+            r.ticks++;
+            fwCtx.fillStyle = r.color;
+            fwCtx.fillRect(Math.round(r.x) - 2, Math.round(r.y) - 4, 4, 8);
+            fwCtx.fillStyle = "#ffd166";
+            fwCtx.fillRect(Math.round(r.x) - 1, Math.round(r.y) + 4, 2, 4);
+            if (r.ticks >= r.maxTicks) {
+              explodeRocket(r.tx, r.ty, r.color);
+              rockets.splice(i, 1);
+            }
+          }
+
+          fwCtx.font = "bold 12px monospace";
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.vx *= 0.985;
+            p.life -= p.decay;
+            if (p.life <= 0) { particles.splice(i, 1); continue; }
+            fwCtx.globalAlpha = Math.max(0, p.life);
+            fwCtx.fillStyle = p.color;
+            if (p.ch) {
+              fwCtx.fillText(p.ch, Math.round(p.x), Math.round(p.y));
+            } else {
+              fwCtx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+            }
+          }
+          fwCtx.globalAlpha = 1;
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      /* =========================================
+         5. JEJESPEAK GROUP SMS SIMULATOR (104 GMs)
+         ========================================= */
+      const senders = [
+        "Bh0szx_M4rk", "xX_Pr1nc3ss_Xx", "Kuy4_J3j3", "L0di_P3tmalu",
+        "B3b3_Gurl07", "T0p4k_2027", "Sw3rt3_K1d", "Ch1x_M4gn3t",
+        "P0g1_Pr0bl3ms", "M4d4m_L0t0", "D4rk_Ang3l_07", "Unl1_Txt_K1ng"
+      ];
+
+      // 52 English [EN] + 52 Filipino/Taglish [PH] = 104 distinct, backslash-free strings
+      const gmBank = [
+        // 52 EN
+        { l: "EN", t: "hApPy n3w y3aR 2o27 fAm!! mAy uR wAll3t n3v3r b3 eMpTy!! #GM" },
+        { l: "EN", t: "gM!! cLaImInG uNlI bL3sSiNgZ n g00d f0rtuN3 dis 2o27!! ★" },
+        { l: "EN", t: "wElC0m3 2o27!! n0 m0r3 sTr3sS, jUz pUr3 lUcK n cAsH fL0w!!" },
+        { l: "EN", t: "hApPy 2o27 b3sTi3z!! mAy aLL uR dR3aMz tUrN 2 r3aLiTy!!" },
+        { l: "EN", t: "s3nDiNg g00d vIb3z n jAcKp0t lUcK 4 dA wH0l3 y3aR 2o27!!" },
+        { l: "EN", t: "2o27 iZ 0uR y3aR!! mAnIf3sTiNg bIg wInZ n hApPy h3aRtZ!!" },
+        { l: "EN", t: "cH33rz 2 2o27!! mAy uR bAnK aCcT gR0w fAzT3r dAn fIr3w0rkZ!!" },
+        { l: "EN", t: "gM 2 aLL!! l3AvInG 2o26 dRaMa b3hInD, h3lL0 2o27 f0rtuN3!!" },
+        { l: "EN", t: "wIsHiNg u 365 dAyZ 0f p3aC3, h3aLtH, n uNlI g00d lUcK!!" },
+        { l: "EN", t: "b00m!! 2o27 hAs aRrIv3d!! g3t r3aDy 4 mAj0r bL3sSiNgZ!!" },
+        { l: "EN", t: "hApPy n3w y3aR!! mAy eVrY d00r 0f sUcC3sS 0p3n 4 u!!" },
+        { l: "EN", t: "gM fAm!! pRaYiNg 4 sAf3 tRaV3lZ n fAt b0nUs3z in 2o27!!" },
+        { l: "EN", t: "n3w y3aR, n3w gRInD, n3w f0rtuN3!! l3Tz wIn 2o27 t0g3tH3r!!" },
+        { l: "EN", t: "mAy uR 2o27 sHiN3 bRiGhT3r dAn dA mIdNiGhT sKy!! ★" },
+        { l: "EN", t: "gM!! z3r0 d3bT, 100% p3aC3, 1000% g00d lUcK dis 2o27!!" },
+        { l: "EN", t: "hApPy 2o27!! mAy uR c0fF33 b3 sTr0nG n uR lUcK sTr0nG3r!!" },
+        { l: "EN", t: "sH0uT0uT 2 mY sQuAd!! mAy 2o27 bRiNg uS n0nSt0p wInZ!!" },
+        { l: "EN", t: "gM!! f0rwArD dis 2 10 fRi3nDz 4 uNlI 2o27 g00d f0rtuN3!!" },
+        { l: "EN", t: "bL3sS3d 2o27!! mAy uR h0m3 b3 fUlL 0f lAuGhZ n aBuNdAnC3!!" },
+        { l: "EN", t: "2o27 m00d: g00d h3aLtH, gR3aT w3aLtH, n z3r0 t0xIc vIb3z!!" },
+        { l: "EN", t: "hApPy n3w y3aR!! uR bIg bR3aKtHr0uGh iZ c0mInG dis 2o27!!" },
+        { l: "EN", t: "gM bRkDa!! mAy eVrY m0nDaY in 2o27 f33l lIk3 pAyDaY!!" },
+        { l: "EN", t: "sPrInKlInG pIx3l lUcK n g0lD dUzT 0n uR 2o27 j0uRn3y!! ★" },
+        { l: "EN", t: "wElC0m3 2o27!! mAy uR pAsSi0n tUrN in2 pR0fIt dis y3aR!!" },
+        { l: "EN", t: "hApPy 2o27!! k33p sMiLiNg, g00d f0rtuN3 l0v3z hApPy p30pL3!!" },
+        { l: "EN", t: "gM!! mAy uR sAvInGz mUlTiPlY lIk3 rAbBiTz in 2o27!!" },
+        { l: "EN", t: "n0 m0r3 bR0k3 dAyZ!! 2o27 iZ sTrIcTlY 4 pR0sP3rItY!!" },
+        { l: "EN", t: "hApPy n3w y3aR!! mAy uR cAr33r sKyR0cK3t in 2o27!! ★" },
+        { l: "EN", t: "gM fAm!! sTaY h3aLtHy, sTaY hUmBl3, sTaY lUcKy in 2o27!!" },
+        { l: "EN", t: "wIsHiNg u sUrPrIs3 bL3sSiNgZ n sW33t vIcT0rI3z dis 2o27!!" },
+        { l: "EN", t: "2o27 l0aDiNg 100%!! uNl0cKiNg jAcKp0t lUcK n pUr3 j0y!!" },
+        { l: "EN", t: "hApPy 2o27!! mAy uR hArD w0rK fInAlLy pAy 0fF bIg tIm3!!" },
+        { l: "EN", t: "gM!! cLaImInG g00d n3wZ, g00d f00d, n g00d f0rtuN3!!" },
+        { l: "EN", t: "mAy dA 2o27 wInDz bL0w 0nLy sUcC3sS t0wArDz uR wAy!!" },
+        { l: "EN", t: "hApPy n3w y3aR!! u d3s3rV3 aLL dA g00d tHiNgZ dis 2o27!!" },
+        { l: "EN", t: "gM!! mAy uR sTr3sS dR0p 2 z3r0 n uR lUcK g0 2 9999!!" },
+        { l: "EN", t: "cH33rz 2 fR3sH sTaRtZ n eNdL3sS 2o27 0pP0rTuNiTi3z!!" },
+        { l: "EN", t: "hApPy 2o27!! mAy uR p0cK3tZ sTaY h3aVy wItH g0lD c0iNz!!" },
+        { l: "EN", t: "gM!! r3aDy 4 a y3aR 0f mIrAcL3z n gR3aT aDv3nTuR3z!!" },
+        { l: "EN", t: "wElC0m3 2o27!! mAy uR fAmIlY b3 sAf3 n bL3sS3d aLwAyZ!!" },
+        { l: "EN", t: "hApPy n3w y3aR!! tIm3 2 l3v3l uP uR lIf3 n f0rtuN3!!" },
+        { l: "EN", t: "gM 2 mY fAv p30pL3!! mAy 2o27 b3 uR b3sT cHaPt3r y3t!!" },
+        { l: "EN", t: "mAnIf3sTiNg p3aC3 0f mInD n uNlI g00d f0rtuN3 4 uS aLL!!" },
+        { l: "EN", t: "hApPy 2o27!! mAy eVrY sTeP u tAk3 l3aD 2 gR3aTn3sS!!" },
+        { l: "EN", t: "gM!! l3Tz mAk3 2o27 uNf0rG3tTaBl3 n sUp3r pR0sP3r0uS!!" },
+        { l: "EN", t: "bIg lUcK aL3rT!! 2o27 hAs bIg pLaNz 4 uR sUcC3sS!! ★" },
+        { l: "EN", t: "hApPy n3w y3aR!! mAy uR wIfI b3 fAzT n uR lUcK fAzT3r!!" },
+        { l: "EN", t: "gM!! s3nDiNg vIrTuAl hUgZ n uNlI 2o27 bL3sSiNgZ!!" },
+        { l: "EN", t: "2o27 vIb3 cH3cK: rIcH in h3aLtH, l0v3, n g00d f0rtuN3!!" },
+        { l: "EN", t: "hApPy 2o27!! mAy aLL uR sEcR3t pRaY3rZ b3 aNsW3r3d!!" },
+        { l: "EN", t: "gM!! h3r3z 2 12 m0nThZ 0f pUr3 lUcK n z3r0 r3gR3tZ!!" },
+        { l: "EN", t: "fInAl gM 0f dA nIgHt: hApPy 2o27!! sTaY bL3sS3d n lUcKy!!" },
+
+        // 52 PH
+        { l: "PH", t: "hApPy n3w y3aR 2o27 mGa l0dI!! uNlI sWeRt3 n bIyAyA!!" },
+        { l: "PH", t: "gM mGa kA-tRoPa!! tAl0n nA pArA tUmAnGkAd n sWeRt3hIn!!" },
+        { l: "PH", t: "mAnIg0nG bAg0nG tA0n 2o27!! sAnA lAgInG mAy lAmAn wAlL3t!!" },
+        { l: "PH", t: "gM!! 12 bIl0g nA pRuTaS r3aDy nA 4 uNlI 2o27 f0rtuN3!!" },
+        { l: "PH", t: "hApPy 2o27 bArKaDa!! iWaS sA uTaNg, lApIt sA jAcKp0t!!" },
+        { l: "PH", t: "gM!! kAiN nA nG mEdIa n0cH3, pAmPa-sWeRt3 sA 2o27!! ★" },
+        { l: "PH", t: "sAnA sA 2o27 pUr0 g00d n3wZ, b0nUs, n l0v3 lIf3!!" },
+        { l: "PH", t: "hApPy n3w y3aR p0!! g0d bL3sS uR fAmIlY dIs 2o27!!" },
+        { l: "PH", t: "gM mGa bH0sZx!! p0lKa d0tS nA pArA uMuLaN nG p3rA!!" },
+        { l: "PH", t: "bAg0nG tA0n, bAg0nG pAg-aSa!! lAbAn 4 2o27 sUcC3sS!!" },
+        { l: "PH", t: "hApPy 2o27!! sAnA mAtUpAd lAhAt nG pAnGaRaP nAtIn!!" },
+        { l: "PH", t: "gM!! tAgAy 4 g00d h3aLtH n uNlI sWeRt3 sA 2o27!! ★" },
+        { l: "PH", t: "mAnIg0nG bAg0nG tA0n!! iWaS sA t0xIc, f0cUs sA g0alZ!!" },
+        { l: "PH", t: "gM b3s!! sAnA sA 2o27 lAgInG mAy pAmBaYaD sA bIlLz!!" },
+        { l: "PH", t: "hApPy n3w y3aR!! mAsAgAnAnG 2o27 sA aTiNg lAhAt!!" },
+        { l: "PH", t: "gM!! bUkSaN aNg iLaW n bInTaNa 4 2o27 g00d f0rtuN3!!" },
+        { l: "PH", t: "wElC0m3 2o27!! pAnCaIt pAmPa-hAbA nG bUhAy n sWeRt3!!" },
+        { l: "PH", t: "hApPy 2o27 mGa kA-bArKaDa!! uNlI tRaV3l n bUdG3t pLz!!" },
+        { l: "PH", t: "gM!! sAlAmAt 2o26 sA aRaL, wElC0m3 2o27 sA bIyAyA!!" },
+        { l: "PH", t: "mAnIg0nG bAg0nG tA0n!! lAgInG sAf3 n h3aLtHy sA 2o27!!" },
+        { l: "PH", t: "gM!! kAl0gIn aNg bArYa sA bUlSa pArA sWeRt3hIn!!" },
+        { l: "PH", t: "hApPy n3w y3aR 2o27!! sAnA mA-pR0m0t3 nA tAy0 dIs y3aR!!" },
+        { l: "PH", t: "gM mGa l0dI!! sIkSiK, lIgLiG, n uMaApAw nA 2o27!!" },
+        { l: "PH", t: "hApPy 2o27!! wAg kAlImUtAn mAg-pAsAlAmAt sA bIyAyA!!" },
+        { l: "PH", t: "gM!! pUr0 tAwAnAn n z3r0 sTr3sS tAy0 sA 2o27!! ★" },
+        { l: "PH", t: "mAnIg0nG bAg0nG tA0n!! sAnA lAgInG mAsArAp uLaM nAtIn!!" },
+        { l: "PH", t: "gM!! 2o27 nA!! tIm3 2 sHiN3 n mAg-iP0n mGa bH0sZx!!" },
+        { l: "PH", t: "hApPy n3w y3aR!! mAlAkAs nA sWeRt3 4 uR bUsIn3sS!!" },
+        { l: "PH", t: "gM!! iWaS sA pApUt0k, t0r0t0t lAnG pArA sAf3 2o27!!" },
+        { l: "PH", t: "hApPy 2o27!! sAnA lAgInG mAy s0bRa pAnG-sAmGyUp!!" },
+        { l: "PH", t: "gM fAm!! pRaYiNg 4 p3aC3 n g00d f0rtuN3 dIs 2o27!!" },
+        { l: "PH", t: "mAnIg0nG bAg0nG tA0n!! dAmInG bL3sSiNgZ pArAtInG!!" },
+        { l: "PH", t: "gM!! sAnA sA 2o27 hInDi nA mAuBoS aNg sWiLd0 agAd!!" },
+        { l: "PH", t: "hApPy n3w y3aR!! l3v3l uP nA aNg sWeRt3 nAtIn sA 2o27!!" },
+        { l: "PH", t: "gM mGa b3sTi3!! uNlI g00d vIb3z n hApPy mEm0rI3z!!" },
+        { l: "PH", t: "hApPy 2o27!! sAnA mAg-tUl0y-tUl0y aNg g00d f0rtuN3!!" },
+        { l: "PH", t: "gM!! tIk0y n bIk0 r3aDy nA pArA dIkIt aNg sWeRt3!!" },
+        { l: "PH", t: "mAnIg0nG bAg0nG tA0n 2o27!! pUr0 wInZ lAnG dIs y3aR!!" },
+        { l: "PH", t: "gM!! sAnA lAhAt nG rAk3t nAtIn sA 2o27 b00mInG!!" },
+        { l: "PH", t: "hApPy n3w y3aR!! g00d h3aLtH 4 mAmA, pApA, n bRkDa!!" },
+        { l: "PH", t: "gM!! f0rwArD 2 uR tRoPa 4 uNlI 2o27 g00d lUcK!! ★" },
+        { l: "PH", t: "hApPy 2o27!! wAlAnG iWaNaN sA pAg-aS3nS0 dIs y3aR!!" },
+        { l: "PH", t: "gM mGa kA-j3j3!! sAnA lAgInG mAy uNlI l0aD n sWeRt3!!" },
+        { l: "PH", t: "mAnIg0nG bAg0nG tA0n!! gAwIn nAtInG b3sT aNg 2o27!!" },
+        { l: "PH", t: "gM!! mAlAy0 sA sAkIt, mAlApIt sA bL3sSiNgZ sA 2o27!!" },
+        { l: "PH", t: "hApPy n3w y3aR!! sAnA mAbIlI m0 nA dR3aM gAdG3t m0!!" },
+        { l: "PH", t: "gM!! bAg0nG tA0n, bAg0nG sWeRt3, bAg0nG tAgUmPaY!!" },
+        { l: "PH", t: "hApPy 2o27!! sAnA lAgInG mAy p3aC3 0f mInD aRaW-aRaW!!" },
+        { l: "PH", t: "gM!! sUbRAnG sWeRt3 nG 2o27 pArA sA aTiNg lAhAt!!" },
+        { l: "PH", t: "mAnIg0nG bAg0nG tA0n!! lAbYu mGa kA-bArKaDa!! #GM" },
+        { l: "PH", t: "gM!! cLaImInG 100% g00d f0rtuN3 dIs 2o27!! l3Tz g0!!" },
+        { l: "PH", t: "hApPy n3w y3aR 2o27!! kItAkItZ sA tAgUmPaY mGa l0dI!!" }
+      ];
+
+      const bags = { ALL: [], EN: [], PH: [] };
+      const shownSet = new Set();
+
+      function refillBag(lang) {
+        const list = [];
+        for (let i = 0; i < gmBank.length; i++) {
+          if (lang === "ALL" || gmBank[i].l === lang) list.push(i);
+        }
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = list[i];
+          list[i] = list[j];
+          list[j] = tmp;
+        }
+        bags[lang] = list;
+      }
+
+      function jejefyText(str) {
+        const map = { a: "4", e: "3", i: "1", o: "0", s: "z" };
+        let out = "";
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          const low = ch.toLowerCase();
+          if (map[low] && i % 2 === 1) {
+            out += map[low];
+          } else {
+            out += i % 2 === 0 ? low : ch.toUpperCase();
+          }
+        }
+        return out + "!! #GM2027";
+      }
+
+      function appendSms(sender, text, lang, isSelf) {
+        const feed = document.getElementById("sms-feed");
+        if (!feed) return;
+        const div = document.createElement("div");
+        div.className = "sms-msg" + (isSelf ? " self" : "");
+        const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        div.innerHTML =
+          "<div class=\"sms-meta\">" +
+            "<span><span class=\"sms-sender\">" + sender + "</span>" +
+            "<span class=\"lang-badge\">[" + lang + "]</span></span>" +
+            "<span>" + time + "</span>" +
+          "</div>" +
+          "<div></div>";
+        div.lastChild.textContent = text;
+        feed.appendChild(div);
+        while (feed.children.length > 40) feed.removeChild(feed.firstChild);
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      function updateSmsCounter() {
+        const el = document.getElementById("sms-counter");
+        if (el) el.textContent = "SHOWN: " + shownSet.size + "/" + gmBank.length;
+      }
+
+      function triggerNextGm(forceLang, withSound) {
+        const lang = forceLang || state.smsLang;
+        if (!bags[lang] || bags[lang].length === 0) refillBag(lang);
+        const idx = bags[lang].pop();
+        const item = gmBank[idx];
+        shownSet.add(idx);
+        const sender = senders[idx % senders.length];
+        appendSms(sender, item.t, item.l, false);
+        updateSmsCounter();
+        if (withSound) PixelSoundEngine.playSmsBeep();
+        return item;
+      }
+
+      function sendUserSms(rawText, langHint) {
+        const trimmed = (rawText || "").trim();
+        if (!trimmed) return;
+        const finalMsg = state.jejefy ? jejefyText(trimmed) : trimmed;
+        appendSms("YOU", finalMsg, langHint || "GM", true);
+        PixelSoundEngine.playUiBlip();
+        setTimeout(() => {
+          const replyLang = langHint === "EN" || langHint === "PH" ? langHint : state.smsLang;
+          triggerNextGm(replyLang, true);
+        }, 1100);
+      }
+
+      function initSms() {
+        refillBag("ALL");
+        refillBag("EN");
+        refillBag("PH");
+        triggerNextGm("EN", false);
+        triggerNextGm("PH", false);
+        triggerNextGm("EN", false);
+
+        const langBtns = {
+          ALL: document.getElementById("sms-lang-all"),
+          EN: document.getElementById("sms-lang-en"),
+          PH: document.getElementById("sms-lang-ph")
+        };
+        Object.keys(langBtns).forEach((k) => {
+          const b = langBtns[k];
+          if (!b) return;
+          b.addEventListener("click", () => {
+            state.smsLang = k;
+            Object.keys(langBtns).forEach((x) => {
+              if (langBtns[x]) langBtns[x].classList.toggle("active", x === k);
+            });
+            PixelSoundEngine.playUiBlip();
+          });
+        });
+
+        const liveBtn = document.getElementById("sms-live-btn");
+        const statusEl = document.getElementById("sms-status");
+        if (liveBtn) {
+          liveBtn.addEventListener("click", () => {
+            state.smsLive = !state.smsLive;
+            liveBtn.textContent = state.smsLive ? "[LIVE SIM:ON]" : "[LIVE SIM:OFF]";
+            liveBtn.classList.toggle("active", state.smsLive);
+            if (statusEl) statusEl.textContent = state.smsLive ? "[RECEIVING GM...]" : "[PAUSED]";
+            PixelSoundEngine.playUiBlip();
+          });
+        }
+
+        const nextBtn = document.getElementById("sms-next-btn");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => triggerNextGm(state.smsLang, true));
+        }
+
+        const burstBtn = document.getElementById("sms-burst-btn");
+        if (burstBtn) {
+          burstBtn.addEventListener("click", () => {
+            PixelSoundEngine.playUiBlip();
+            for (let i = 0; i < 3; i++) {
+              setTimeout(() => triggerNextGm(state.smsLang, true), i * 320);
+            }
+          });
+        }
+
+        const jejeBtn = document.getElementById("sms-jejefy-btn");
+        if (jejeBtn) {
+          jejeBtn.addEventListener("click", () => {
+            state.jejefy = !state.jejefy;
+            jejeBtn.textContent = state.jejefy ? "[JEJE-FY:ON]" : "[JEJE-FY:OFF]";
+            jejeBtn.classList.toggle("active", state.jejefy);
+            PixelSoundEngine.playUiBlip();
+          });
+        }
+
+        const input = document.getElementById("sms-input");
+        const sendBtn = document.getElementById("sms-send-btn");
+        function doSend() {
+          if (!input || !input.value.trim()) return;
+          sendUserSms(input.value, state.smsLang === "ALL" ? "EN" : state.smsLang);
+          input.value = "";
+        }
+        if (sendBtn) sendBtn.addEventListener("click", doSend);
+        if (input) {
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") doSend();
+          });
+        }
+
+        const preEn = document.getElementById("sms-pre-en");
+        if (preEn) preEn.addEventListener("click", () => sendUserSms("Happy New Year 2027! Wishing everyone big fortune!", "EN"));
+
+        const prePh = document.getElementById("sms-pre-ph");
+        if (prePh) prePh.addEventListener("click", () => sendUserSms("Manigong Bagong Taon 2027! Unli swerte sa ating lahat!", "PH"));
+
+        const preUnli = document.getElementById("sms-pre-unli");
+        if (preUnli) preUnli.addEventListener("click", () => sendUserSms("Unli blessings, good health, and jackpot luck 2027!", "EN"));
+
+        setInterval(() => {
+          if (state.smsLive) triggerNextGm(state.smsLang, true);
+        }, 4500);
+      }
+
+      /* =========================================
+         6. INTERACTIVE RETRO TERMINAL
+         ========================================= */
+      const STORAGE_KEY = "ny2027_resolutions_v1";
+      const fortunes = [
+        "2027 FORTUNE: A bold side project will bring unexpected rewards.",
+        "2027 FORTUNE: Your patience in 2026 unlocks major luck in Q1.",
+        "2027 FORTUNE: Good health, strong Wi-Fi, and zero bugs await you.",
+        "2027 FORTUNE: New allies will help you level up this year.",
+        "2027 FORTUNE: Unli blessings and peaceful mornings are headed your way."
+      ];
+
+      function termPrint(text, cls) {
+        const log = document.getElementById("term-log");
+        if (!log) return;
+        const div = document.createElement("div");
+        div.className = "term-line " + (cls || "");
+        div.textContent = text;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function saveWish(wish) {
+        try {
+          const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          arr.push({ t: new Date().toLocaleTimeString(), w: wish });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(arr.slice(-25)));
+        } catch (e) {}
+      }
+
+      function initTerminal() {
+        termPrint("BOOTING RESOLUTIONS.LOG // NEW YEAR 2027 READY.", "sys");
+        termPrint("Type 'help' for commands, or type any 2027 resolution to save it.", "sys");
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          if (saved.length > 0) {
+            termPrint("Loaded " + saved.length + " saved 2027 wish(es):", "ok");
+            saved.forEach((item) => termPrint("[" + item.t + "] * " + item.w, "ok"));
+          }
+        } catch (e) {}
+
+        const input = document.getElementById("term-input");
+        const runBtn = document.getElementById("term-run-btn");
+
+        function execCmd() {
+          if (!input) return;
+          const raw = input.value.trim();
+          if (!raw) return;
+          input.value = "";
+          termPrint("> " + raw, "");
+          PixelSoundEngine.playUiBlip();
+
+          const cmd = raw.toLowerCase();
+          if (cmd === "help") {
+            termPrint("COMMANDS: help | fireworks | fortune | gm | gm en | gm ph | gm count | replay | sfx | mute | test-sfx | clear", "sys");
+          } else if (cmd === "fireworks") {
+            launchSalvo(5);
+            termPrint("Launched 5-rocket pixel salvo!", "ok");
+          } else if (cmd === "fortune") {
+            termPrint(fortunes[Math.floor(Math.random() * fortunes.length)], "ok");
+          } else if (cmd === "gm") {
+            const it = triggerNextGm(state.smsLang, true);
+            termPrint("GM [" + it.l + "]: " + it.t, "ok");
+          } else if (cmd === "gm en") {
+            const it = triggerNextGm("EN", true);
+            termPrint("GM [EN]: " + it.t, "ok");
+          } else if (cmd === "gm ph") {
+            const it = triggerNextGm("PH", true);
+            termPrint("GM [PH]: " + it.t, "ok");
+          } else if (cmd === "gm count") {
+            termPrint("GM POOL: " + shownSet.size + " shown / " + gmBank.length + " total (52 EN + 52 PH).", "sys");
+          } else if (cmd === "replay") {
+            runIntro(true);
+            termPrint("Replaying big firework + CRT pixel-by-pixel reveal...", "sys");
+          } else if (cmd === "sfx") {
+            state.sfx = true;
+            const b = document.getElementById("btn-sfx");
+            if (b) { b.textContent = "[SFX:ON]"; b.classList.add("active"); }
+            PixelSoundEngine.playUiBlip();
+            termPrint("8-bit SFX enabled.", "ok");
+          } else if (cmd === "mute") {
+            state.sfx = false;
+            const b = document.getElementById("btn-sfx");
+            if (b) { b.textContent = "[SFX:OFF]"; b.classList.remove("active"); }
+            termPrint("8-bit SFX muted.", "sys");
+          } else if (cmd === "test-sfx") {
+            PixelSoundEngine.playCrtPowerOn();
+            setTimeout(() => PixelSoundEngine.playBurst(), 350);
+            setTimeout(() => PixelSoundEngine.playSmsBeep(), 700);
+            termPrint("Testing 8-bit CRT power-on, burst, and SMS beep...", "ok");
+          } else if (cmd === "clear") {
+            const log = document.getElementById("term-log");
+            if (log) log.innerHTML = "";
+          } else {
+            saveWish(raw);
+            termPrint("SAVED 2027 WISH: " + raw, "ok");
+          }
+        }
+
+        if (runBtn) runBtn.addEventListener("click", execCmd);
+        if (input) {
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") execCmd();
+          });
+        }
+      }
+
+      /* =========================================
+         7. BIG FIREWORK INTRO + CRT POWER-ON +
+            RANDOM PIXEL-BY-PIXEL UI CONSTRUCTION
+         ========================================= */
+      let introRaf = null;
+      let crtRaf = null;
+      let introFailsafe = null;
+
+      function stopAllIntroOverlays() {
+        const overlay = document.getElementById("intro-overlay");
+        const crtCanvas = document.getElementById("crt-reveal-canvas");
+        const appEl = document.getElementById("app");
+        if (introRaf) cancelAnimationFrame(introRaf);
+        if (crtRaf) cancelAnimationFrame(crtRaf);
+        if (introFailsafe) clearTimeout(introFailsafe);
+        introRaf = null;
+        crtRaf = null;
+        introFailsafe = null;
+        if (overlay) {
+          overlay.style.pointerEvents = "none";
+          overlay.style.display = "none";
+        }
+        if (crtCanvas) {
+          crtCanvas.style.display = "none";
+        }
+        if (appEl) {
+          appEl.classList.remove("crt-wobble-active", "shake-active");
+        }
+      }
+
+      function startCrtPixelReveal() {
+        const canvas = document.getElementById("crt-reveal-canvas");
+        const appEl = document.getElementById("app");
+        if (!canvas) return;
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = w;
+        canvas.height = h;
+        canvas.style.display = "block";
+        const ctx = canvas.getContext("2d");
+
+        const styles = getComputedStyle(document.documentElement);
+        const cBorder = styles.getPropertyValue("--border").trim() || "#00f5d4";
+        const cAccent = styles.getPropertyValue("--accent").trim() || "#ff2a85";
+        const cGold = styles.getPropertyValue("--gold").trim() || "#ffd166";
+        const flashColors = ["#ffffff", cBorder, cAccent, cGold];
+
+        // Responsive pixel block size (10px - 14px)
+        const cell = w < 600 ? 10 : (w < 1024 ? 12 : 14);
+        const cols = Math.ceil(w / cell);
+        const rows = Math.ceil(h / cell);
+        const totalCells = cols * rows;
+
+        // Fisher-Yates shuffled array of every (col, row)
+        const order = new Uint32Array(totalCells);
+        for (let i = 0; i < totalCells; i++) order[i] = i;
+        for (let i = totalCells - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = order[i];
+          order[i] = order[j];
+          order[j] = tmp;
+        }
+
+        let cursor = 0;
+        let maskInitialized = false;
+        let wobbleTriggered = false;
+        const activeFlashes = [];
+        const phaseStart = performance.now();
+
+        PixelSoundEngine.playCrtPowerOn();
+
+        function drawFrame(now) {
+          const dt = now - phaseStart;
+
+          // PHASE 2: CRT Monitor Power-On Ignition (0ms - 580ms)
+          if (dt < 580) {
+            ctx.fillStyle = "#04060a";
+            ctx.fillRect(0, 0, w, h);
+
+            const cy = h / 2;
+            const cx = w / 2;
+
+            if (dt < 120) {
+              // 0 - 120ms: Blinding phosphor pinpoint flare at center
+              const p = dt / 120;
+              const r = 4 + p * 18;
+              ctx.save();
+              ctx.shadowColor = cBorder;
+              ctx.shadowBlur = 24;
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(cx - r, cy - 3, r * 2, 6);
+              ctx.restore();
+            } else if (dt < 300) {
+              // 120 - 300ms: Pinpoint snaps horizontally to 100% width scanline beam
+              const p = (dt - 120) / 180;
+              const ease = 1 - Math.pow(1 - p, 3);
+              const bw = Math.max(16, w * ease);
+              ctx.save();
+              ctx.shadowColor = cBorder;
+              ctx.shadowBlur = 22;
+              ctx.fillStyle = cBorder;
+              ctx.fillRect(cx - bw / 2, cy - 4, bw, 8);
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(cx - bw / 2, cy - 1.5, bw, 3);
+              ctx.restore();
+            } else {
+              // 300 - 580ms: Horizontal beam stretches vertically to open the screen
+              if (!wobbleTriggered && appEl) {
+                wobbleTriggered = true;
+                appEl.classList.remove("crt-wobble-active");
+                void appEl.offsetWidth;
+                appEl.classList.add("crt-wobble-active");
+              }
+              const p = (dt - 300) / 280;
+              const ease = 1 - Math.pow(1 - p, 2.5);
+              const bh = Math.max(6, h * ease);
+              const top = cy - bh / 2;
+
+              // Opening phosphor aperture filled with dark pixel-mask base
+              ctx.fillStyle = "#05070c";
+              ctx.fillRect(0, top, w, bh);
+
+              // Faint horizontal scanline shimmer inside opening aperture
+              ctx.fillStyle = "rgba(255, 255, 255, " + ((1 - p) * 0.14) + ")";
+              for (let sy = top; sy < top + bh; sy += 6) {
+                ctx.fillRect(0, sy, w, 1);
+              }
+
+              // Bright leading edges at top & bottom of aperture
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, top, w, 2);
+              ctx.fillRect(0, top + bh - 2, w, 2);
+            }
+
+            crtRaf = requestAnimationFrame(drawFrame);
+            return;
+          }
+
+          // PHASE 3: Random Pixel-by-Pixel UI Construction (580ms - ~2100ms)
+          if (!maskInitialized) {
+            maskInitialized = true;
+            ctx.fillStyle = "#05070c";
+            ctx.fillRect(0, 0, w, h);
+          }
+
+          // Accelerating wave of random pixels from shuffled array
+          const progress = cursor / totalCells;
+          const batchSize = Math.max(24, Math.floor(totalCells * (0.012 + progress * 0.045)));
+
+          for (let b = 0; b < batchSize && cursor < totalCells; b++) {
+            const idx = order[cursor++];
+            const col = idx % cols;
+            const row = (idx - col) / cols;
+            const x = col * cell;
+            const y = row * cell;
+            const color = flashColors[idx % flashColors.length];
+            const frames = 2 + (idx % 3); // 2 to 4 frames energizing flash
+            activeFlashes.push({ x, y, color, frames });
+          }
+
+          // Update & draw energizing phosphor pixels, then clear to expose live UI
+          for (let i = activeFlashes.length - 1; i >= 0; i--) {
+            const f = activeFlashes[i];
+            if (f.frames > 0) {
+              ctx.fillStyle = f.frames === 1 ? "#ffffff" : f.color;
+              ctx.fillRect(f.x, f.y, cell, cell);
+              // Tiny dithered sub-pixel glint
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(f.x + 1, f.y + 1, Math.max(2, cell - 4), Math.max(2, cell - 4));
+              f.frames--;
+            } else {
+              ctx.clearRect(f.x, f.y, cell, cell);
+              activeFlashes.splice(i, 1);
+            }
+          }
+
+          if (cursor >= totalCells && activeFlashes.length === 0) {
+            canvas.style.display = "none";
+            crtRaf = null;
+            return;
+          }
+
+          crtRaf = requestAnimationFrame(drawFrame);
+        }
+
+        crtRaf = requestAnimationFrame(drawFrame);
+      }
+
+      function runIntro(force) {
+        const overlay = document.getElementById("intro-overlay");
+        const canvas = document.getElementById("intro-canvas");
+        const appEl = document.getElementById("app");
+        if (!overlay || !canvas) return;
+
+        if (!force && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          stopAllIntroOverlays();
+          return;
+        }
+
+        stopAllIntroOverlays();
+        overlay.style.display = "block";
+        overlay.style.pointerEvents = "auto";
+
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const cx = canvas.width / 2;
+        const startY = canvas.height - 46;
+        const apexY = canvas.height * 0.34;
+        const startTime = performance.now();
+        let exploded = false;
+        let crtStarted = false;
+        const embers = [];
+        const trail = [];
+        const groundSparks = [];
+
+        PixelSoundEngine.playIgnition();
+        setTimeout(() => PixelSoundEngine.playBigLaunch(), 120);
+
+        // Hard 5-second failsafe so overlays can NEVER block the page
+        introFailsafe = setTimeout(stopAllIntroOverlays, 5000);
+
+        function frame(now) {
+          const elapsed = now - startTime;
+          const w = canvas.width;
+          const h = canvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          if (elapsed < 1150) {
+            // Phase 1A: Dark sky, ASCII launchpad, ground sparks, rising big rocket
+            ctx.fillStyle = "#05060e";
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.fillStyle = "#00f5d4";
+            ctx.font = "bold 16px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText("====[ LAUNCHPAD 2027 ]====", cx, h - 18);
+
+            if (elapsed < 380) {
+              groundSparks.push({
+                x: cx + (Math.random() - 0.5) * 40,
+                y: h - 32,
+                vx: (Math.random() - 0.5) * 4,
+                vy: -Math.random() * 3,
+                life: 1
+              });
+            }
+            for (let i = groundSparks.length - 1; i >= 0; i--) {
+              const s = groundSparks[i];
+              s.x += s.vx;
+              s.y += s.vy;
+              s.vy += 0.12;
+              s.life -= 0.05;
+              if (s.life <= 0) { groundSparks.splice(i, 1); continue; }
+              ctx.fillStyle = "rgba(255, 209, 102, " + s.life + ")";
+              ctx.fillRect(s.x, s.y, 4, 4);
+            }
+
+            const t = elapsed / 1150;
+            const ease = 1 - Math.pow(1 - t, 2.2);
+            const ry = startY + (apexY - startY) * ease;
+            const rx = cx + Math.sin(elapsed * 0.045) * 3;
+
+            trail.push({ x: rx, y: ry + 18, life: 1 });
+            for (let i = trail.length - 1; i >= 0; i--) {
+              const tr = trail[i];
+              tr.y += 2.4;
+              tr.life -= 0.048;
+              if (tr.life <= 0) { trail.splice(i, 1); continue; }
+              ctx.fillStyle = "rgba(255, 209, 102, " + tr.life + ")";
+              ctx.fillRect(tr.x - 4, tr.y, 8, 8);
+            }
+
+            // Chunky pixel rocket
+            ctx.fillStyle = "#ff2a85";
+            ctx.fillRect(rx - 8, ry - 18, 16, 26);
+            ctx.fillStyle = "#ffd166";
+            ctx.fillRect(rx - 4, ry - 26, 8, 8);
+            ctx.fillStyle = "#00f5d4";
+            ctx.fillRect(rx - 14, ry + 2, 6, 10);
+            ctx.fillRect(rx + 8, ry + 2, 6, 10);
+          } else {
+            // Phase 1B: Detonation, instant pointer-events unlock, handoff to CRT Power-On
+            if (!exploded) {
+              exploded = true;
+              overlay.style.pointerEvents = "none";
+              PixelSoundEngine.playBigExplosion();
+              if (appEl) {
+                appEl.classList.remove("shake-active");
+                void appEl.offsetWidth;
+                appEl.classList.add("shake-active");
+              }
+              for (let i = 0; i < 85; i++) {
+                const ang = (Math.PI * 2 * i) / 85 + Math.random() * 0.2;
+                const spd = 2.6 + Math.random() * 8.5;
+                embers.push({
+                  x: cx,
+                  y: apexY,
+                  vx: Math.cos(ang) * spd,
+                  vy: Math.sin(ang) * spd,
+                  life: 1,
+                  decay: 0.01 + Math.random() * 0.008,
+                  color: palette[i % palette.length],
+                  ch: asciiChars[i % asciiChars.length]
+                });
+              }
+            }
+
+            const post = elapsed - 1150;
+
+            // Hand off to CRT Power-On at ~1.35s (200ms after detonation)
+            if (!crtStarted && post >= 200) {
+              crtStarted = true;
+              startCrtPixelReveal();
+            }
+
+            // Keep dark backdrop only before CRT canvas takes over
+            if (!crtStarted) {
+              ctx.fillStyle = "#05060e";
+              ctx.fillRect(0, 0, w, h);
+            }
+
+            // White-gold detonation flash
+            const flashAlpha = Math.max(0, 0.92 - post / 240);
+            if (flashAlpha > 0) {
+              ctx.fillStyle = "rgba(255, 244, 196, " + flashAlpha + ")";
+              ctx.fillRect(0, 0, w, h);
+            }
+
+            // Concentric shockwave rings
+            const ringAlpha = Math.max(0, 1 - post / 680);
+            if (ringAlpha > 0) {
+              ctx.strokeStyle = "rgba(0, 245, 212, " + ringAlpha + ")";
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.arc(cx, apexY, post * 0.95, 0, Math.PI * 2);
+              ctx.stroke();
+
+              ctx.strokeStyle = "rgba(255, 42, 133, " + (ringAlpha * 0.8) + ")";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(cx, apexY, post * 0.65, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+
+            // Cascading embers drifting over the emerging CRT UI
+            ctx.font = "bold 16px monospace";
+            for (let i = embers.length - 1; i >= 0; i--) {
+              const e = embers[i];
+              e.x += e.vx;
+              e.y += e.vy;
+              e.vy += 0.13;
+              e.vx *= 0.985;
+              e.life -= e.decay;
+              if (e.life <= 0) { embers.splice(i, 1); continue; }
+              ctx.globalAlpha = Math.max(0, e.life);
+              ctx.fillStyle = e.color;
+              ctx.fillText(e.ch, e.x, e.y);
+            }
+            ctx.globalAlpha = 1;
+
+            if (post > 2350 || embers.length === 0) {
+              overlay.style.display = "none";
+              introRaf = null;
+              return;
+            }
+          }
+
+          introRaf = requestAnimationFrame(frame);
+        }
+
+        introRaf = requestAnimationFrame(frame);
+      }
+
+      function initIntroEvents() {
+        const overlay = document.getElementById("intro-overlay");
+        const skipBtn = document.getElementById("intro-skip-btn");
+        if (skipBtn) {
+          skipBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            handleAudioUnlock();
+            PixelSoundEngine.playUiBlip();
+            stopAllIntroOverlays();
+          });
+        }
+        if (overlay) {
+          overlay.addEventListener("click", () => {
+            handleAudioUnlock();
+            PixelSoundEngine.playUiBlip();
+            stopAllIntroOverlays();
+          });
+        }
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" || e.key === " ") {
+            if (overlay && overlay.style.display === "block") {
+              e.preventDefault();
+              handleAudioUnlock();
+              stopAllIntroOverlays();
+            }
+          }
+        });
+      }
+
+      /* =========================================
+         8. ISOLATED SAFE INITIALIZATION
+         ========================================= */
+      try { initToolbar(); } catch (e) { console.error(e); }
+      try { initCountdown(); } catch (e) { console.error(e); }
+      try { initFireworks(); } catch (e) { console.error(e); }
+      try { initSms(); } catch (e) { console.error(e); }
+      try { initTerminal(); } catch (e) { console.error(e); }
+      try { initIntroEvents(); } catch (e) { console.error(e); }
+      try { runIntro(false); } catch (e) { console.error(e); stopAllIntroOverlays(); }
+    })();
+  </script>
+</body>
+</html>
